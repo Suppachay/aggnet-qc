@@ -321,7 +321,7 @@ def generate_compare_chart(ai_vals, lab_vals, agg_type='Aggregate 3_4inch',
     ax.plot(x, astm_c, 'k-^', linewidth=1.0, markersize=4, alpha=0.6)
     ax.plot(x, astm_f, 'k-v', linewidth=1.0, markersize=4, alpha=0.6)
     ax.plot(x, ai_y,  'b-o',  linewidth=2.5, markersize=7, label='AI Predict', zorder=5)
-    ax.plot(x, lab_y, 'g-s',  linewidth=2.5, markersize=7, label='Lab จริง',  zorder=5)
+    ax.plot(x, lab_y, 'g-s',  linewidth=2.5, markersize=7, label='Lab Actual', zorder=5)
 
     ax.set_xticks(x)
     ax.set_xticklabels(plot_sieves, fontsize=10)
@@ -509,7 +509,7 @@ def generate_compare_pdf(row, sieve_json, label_json):
     story.append(RLImage(chart_buf, width=170*mm, height=85*mm))
     story.append(Spacer(1, 1.5*mm))
     story.append(Paragraph(
-        'เส้นสีน้ำเงิน = AI Predict  |  เส้นสีเขียว = Lab จริง  |  พื้นสีเทา = ASTM Range',
+        'เส้นสีน้ำเงิน = AI Predict  |  เส้นสีเขียว = Lab Actual  |  พื้นสีเทา = ASTM Range',
         s_small))
     story.append(Spacer(1, 5*mm))
 
