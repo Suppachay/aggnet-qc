@@ -406,19 +406,27 @@ launch_bg(f"cloudflared tunnel run --token {TOKEN} &")
 
 **TOKEN:** เก็บใน Marimo cell ชื่อ `TOKEN` — ถ้า Error 1033 ให้กด **Rotate token** ใน Cloudflare dashboard (`Zero Trust → Networks → Tunnels → aggnet-qc → Edit → Rotate token`) แล้วอัพเดต cell TOKEN ใหม่
 
-⚠️ **RAILAB reset session ทุกครั้ง:** ต้อง download cloudflared + start tunnel + start Flask ใหม่เสมอ
+⚠️ **RAILAB reset session ทุกครั้ง:** pip packages หายหมด — ต้อง install + start tunnel + start Flask ใหม่เสมอ
 
-**Startup sequence หลัง session reset:**
+⚠️ **Supabase free tier:** project หยุดอัตโนมัติถ้าไม่มีกิจกรรมนาน — ถ้า `DB: disabled (ENOTFOUND tenant not found)` ให้ไปกด **"Resume project"** ใน [supabase.com](https://supabase.com) ก่อน แล้วรอ 1-2 นาที
+
+**Startup sequence หลัง session reset (รันใน cell-45 ที่มี `os`):**
 ```python
+# 0. Install packages (ทุก session reset)
+os.system("pip install psycopg2-binary reportlab Pillow --break-system-packages -q")
 # 1. Start Flask
-run("pkill -f app_aggnet_qc.py; sleep 2")
-launch_bg("python /workspace/AggNet/code/app_aggnet_qc.py > /workspace/AggNet/app.log 2>&1 &")
+os.system("pkill -f app_aggnet_qc; sleep 2")
+os.system("nohup python3 /workspace/AggNet/code/app_aggnet_qc.py > /workspace/AggNet/outputs/dataset4/app.log 2>&1 &")
 # 2. Start Cloudflare tunnel
-run("pkill -f cloudflared; sleep 1")
-launch_bg(f"cloudflared tunnel run --token {TOKEN} &")
+os.system("pkill -f cloudflared; sleep 1")
+os.system(f"nohup cloudflared tunnel run --token {TOKEN} > /workspace/AggNet/cf.log 2>&1 &")
 # 3. ตรวจสอบ
-run("sleep 3 && tail -5 /workspace/AggNet/app.log")
+run("sleep 5 && grep 'DB:' /workspace/AggNet/outputs/dataset4/app.log | tail -3")
 ```
+
+**Login credentials (ปัจจุบัน):**
+- Username: `PROS Concrete` (company_id=1) — account หลักที่มีข้อมูลทั้งหมด
+- Password: `pros1234` (reset 2026-11-07, pbkdf2:sha256)
 
 **เดิม (ชั่วคราว):** trycloudflare.com URL (ไม่ใช้แล้ว)
 

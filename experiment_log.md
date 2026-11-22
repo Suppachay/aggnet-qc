@@ -1345,3 +1345,28 @@ Pool: 123 samples | Test (held out): 12
 |---|---|---|
 | หิน 3/8" → Internal Server Error | array size mismatch ใน matplotlib (6 vs 5) | rewrite generate_compare_chart รับ sieve_names, build lookup dict |
 | `git commit` ล้มเหลว | HEAD.lock จาก sandbox | `Remove-Item ".git\HEAD.lock"` ใน PowerShell |
+
+---
+
+## Session 11 — 2026-11-07 to 2026-11-22 (Web App ใช้ไม่ได้ — Debug & Restore)
+
+### ปัญหาที่เจอและวิธีแก้
+
+| ปัญหา | สาเหตุ | วิธีแก้ |
+|---|---|---|
+| Cloudflare Error 1033 | cloudflared zombie process (Z state) หลัง session reset | ใช้ `os.system("nohup cloudflared tunnel run --token ...")` ใน cell-45 (ที่มี `os` อยู่แล้ว) แทน launch ใน cell ใหม่ |
+| Marimo "redefines variables" | `import os` / `import subprocess` ซ้ำกับ cell-45 / cell-0 | ไม่ import ซ้ำ — ใช้ตัวแปรจาก cell เดิมโดยตรง หรือกด "Fix: Wrap in a function" |
+| Login ไม่ได้: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" | **Supabase project ถูก pause** (free tier หยุดเพราะไม่มีกิจกรรม) + `psycopg2` ไม่ได้ติดตั้ง | 1. Resume project ใน Supabase dashboard 2. `pip install psycopg2-binary --break-system-packages` 3. Restart Flask |
+| `DB: disabled (No module named 'psycopg2')` | RAILAB session reset → pip packages หายหมด | `pip install psycopg2-binary reportlab Pillow --break-system-packages -q` ทุกครั้งที่ session reset |
+| Login ไม่ได้แม้ติดตั้ง psycopg2 แล้ว | Supabase project ยัง pause อยู่ — `DB: disabled (ENOTFOUND tenant/user postgres.ybjmqizmixrqwkgreyer not found)` | กดปุ่ม **"Resume project"** ใน Supabase SQL Editor → รอ 1-2 นาที → Restart Flask |
+| password ของ PROS ไม่ทราบ | ไม่เคยบันทึก original password ไว้ | Reset ด้วย `generate_password_hash('pros1234', method='pbkdf2:sha256')` แล้ว UPDATE companies SET password_hash = '...' WHERE username = 'PROS' |
+| ลบรายการไม่สำเร็จ ("ลบไม่สำเร็จ") | มี 2 company ใน DB: id=1 (PROS Concrete), id=2 (PROS) — ข้อมูล analyses ทั้งหมดบันทึกใต้ company_id=1 แต่ login เป็น id=2 | Login ด้วย username **"PROS Concrete"** (company_id=1) ซึ่งเป็น account จริง ลบ company id=2 ออก: `DELETE FROM companies WHERE username='PROS' AND id=2` |
+
+### สรุปสถานะหลัง Session 11
+
+- ✅ Supabase resumed — data ครบ (companies + analyses)
+- ✅ psycopg2-binary ติดตั้งแล้ว → `DB: Supabase connected`
+- ✅ Login ด้วย `PROS Concrete` / `pros1234` ทำงานปกติ
+- ✅ ลบ/แก้ไข/PDF ทุกฟีเจอร์ใช้ได้
+- ⚠️ **ต้อง pip install + restart Flask ทุกครั้งที่ RAILAB session reset** (packages ไม่ persistent)
+- ⚠️ **Supabase free tier หยุดอัตโนมัติ** ถ้าไม่มีการเชื่อมต่อนานพอ — ต้อง Resume ก่อนใช้งาน
