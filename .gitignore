@@ -27,3 +27,6 @@ venv/
 # secrets — never commit
 .env
 config_secret.py
+app.log
+cf.log
+cloudflared
